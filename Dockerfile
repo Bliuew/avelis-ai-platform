@@ -1,11 +1,10 @@
+# Avëzqi website: everything is inside ONE file, Avezqi_Website.zip, next to this Dockerfile.
 FROM python:3.13-slim AS unpack
-WORKDIR /src
-# Avezqi_Render_Deploy.zip holds the application; Avezqi_Part_2_Designs.zip adds the design images and PDFs.
-COPY Avezqi_Render_Deploy.zip Avezqi_Part_2_Designs.zip /tmp/zips/
-RUN python -m zipfile -e /tmp/zips/Avezqi_Render_Deploy.zip /tmp/deploy \
- && python -m zipfile -e /tmp/deploy/Avezqi_Phase_I_Updated_Platform.zip /src \
- && for z in /tmp/zips/Avezqi_Part_*.zip; do if [ -f "$z" ]; then python -m zipfile -e "$z" /src; fi; done \
- && test -f /src/server.py && test -f /src/requirements.txt && test -d /src/public
+COPY Avezqi_Website.zip /tmp/site.zip
+RUN python -m zipfile -e /tmp/site.zip /tmp/site \
+ && root="$(dirname "$(find /tmp/site -name server.py -not -path '*/tests/*' | head -n 1)")" \
+ && test -f "$root/server.py" && test -f "$root/requirements.txt" && test -d "$root/public" \
+ && mv "$root" /src
 
 FROM python:3.13-slim
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
